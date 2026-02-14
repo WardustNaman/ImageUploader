@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Page</title>
+  <style>
+    body { font-family: Arial; padding:20px; }
+    input { display:block; margin:10px 0; padding:8px; }
+    button { padding:10px 15px; cursor:pointer; }
+  </style>
+</head>
+<body>
+
+<h2>Add Record</h2>
+
+<label>Column Name for Year:</label>
+<input type="text" id="yearColumn" value="Year">
+
+<label>Enter Year:</label>
+<input type="number" id="yearInput">
+
+<label>Upload Images (Max 4):</label>
+<input type="file" id="imageInput" multiple accept="image/*">
+
+<button onclick="saveData()">Save</button>
+<br><br>
+<a href="index.html">⬅ Back to Display</a>
+
+<script>
+function saveData() {
+  const year = document.getElementById("yearInput").value;
+  const imageFiles = document.getElementById("imageInput").files;
+
+  if (!year) {
+    alert("Please enter year");
+    return;
+  }
+
+  if (imageFiles.length > 4) {
+    alert("Maximum 4 images allowed");
+    return;
+  }
+
+  let images = [];
+  let loadedCount = 0;
+
+  for (let i = 0; i < imageFiles.length; i++) {
+    let reader = new FileReader();
+    reader.onload = function(e) {
+      images.push(e.target.result);
+      loadedCount++;
+      if (loadedCount === imageFiles.length) {
+        storeRecord(year, images);
+      }
+    };
+    reader.readAsDataURL(imageFiles[i]);
+  }
+
+  if (imageFiles.length === 0) {
+    storeRecord(year, []);
+  }
+}
+
+function storeRecord(year, images) {
+  let records = JSON.parse(localStorage.getItem("records")) || [];
+  records.push({ year, images });
+  localStorage.setItem("records", JSON.stringify(records));
+  alert("Saved successfully!");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Display Page</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background:#f4f4f4;}
+    .card {
+      background:white;
+      padding:15px;
+      margin-bottom:20px;
+      border-radius:8px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+    img {
+      width:120px;
+      margin:5px;
+      border-radius:5px;
+    }
+    .images { display:flex; flex-wrap:wrap;}
+    a { display:inline-block; margin-bottom:20px;}
+  </style>
+</head>
+<body>
+
+<h2>Saved Records</h2>
+<a href="admin.html">➕ Add New Record</a>
+
+<div id="dataContainer"></div>
+
+<script>
+  const container = document.getElementById("dataContainer");
+  const records = JSON.parse(localStorage.getItem("records")) || [];
+
+  records.forEach(record => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${record.year}</h3>
+      <div class="images">
+        ${record.images.map(img => `<img src="${img}" />`).join("")}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+</script>
+
+</body>
+</html>
