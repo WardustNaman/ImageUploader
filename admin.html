@@ -2,36 +2,100 @@
 <html>
 <head>
   <title>Admin Page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: Arial; padding:20px; }
-    input { display:block; margin:10px 0; padding:8px; }
-    button { padding:10px 15px; cursor:pointer; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fdfbfb, #ebedee);
+      padding: 40px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .form-box {
+      background: white;
+      padding: 30px;
+      max-width: 400px;
+      margin: auto;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #111;
+      color: white;
+      border-radius: 25px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      text-decoration: none;
+      color: #111;
+      font-weight: 500;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #777;
+    }
   </style>
 </head>
 <body>
 
-<h2>Add Record</h2>
+<h2>➕ Add New Memory</h2>
 
-<label>Column Name for Year:</label>
-<input type="text" id="yearColumn" value="Year">
+<div class="form-box">
+  <label>Enter Year:</label>
+  <input type="number" id="yearInput">
 
-<label>Enter Year:</label>
-<input type="number" id="yearInput">
+  <label>Description (Max 20 words):</label>
+  <textarea id="descriptionInput" rows="3"></textarea>
+  <div class="note">Maximum 20 words allowed</div>
 
-<label>Upload Images (Max 4):</label>
-<input type="file" id="imageInput" multiple accept="image/*">
+  <label>Upload Images (Max 4):</label>
+  <input type="file" id="imageInput" multiple accept="image/*">
 
-<button onclick="saveData()">Save</button>
-<br><br>
-<a href="index.html">⬅ Back to Display</a>
+  <button onclick="saveData()">Save Memory</button>
+</div>
+
+<a href="index.html">⬅ Back to Gallery</a>
 
 <script>
 function saveData() {
   const year = document.getElementById("yearInput").value;
+  const description = document.getElementById("descriptionInput").value.trim();
   const imageFiles = document.getElementById("imageInput").files;
 
   if (!year) {
     alert("Please enter year");
+    return;
+  }
+
+  const wordCount = description.split(/\s+/).filter(word => word.length > 0).length;
+  if (wordCount > 20) {
+    alert("Description must be maximum 20 words");
     return;
   }
 
@@ -49,20 +113,20 @@ function saveData() {
       images.push(e.target.result);
       loadedCount++;
       if (loadedCount === imageFiles.length) {
-        storeRecord(year, images);
+        storeRecord(year, description, images);
       }
     };
     reader.readAsDataURL(imageFiles[i]);
   }
 
   if (imageFiles.length === 0) {
-    storeRecord(year, []);
+    storeRecord(year, description, []);
   }
 }
 
-function storeRecord(year, images) {
+function storeRecord(year, description, images) {
   let records = JSON.parse(localStorage.getItem("records")) || [];
-  records.push({ year, images });
+  records.push({ year, description, images });
   localStorage.setItem("records", JSON.stringify(records));
   alert("Saved successfully!");
   window.location.href = "index.html";
